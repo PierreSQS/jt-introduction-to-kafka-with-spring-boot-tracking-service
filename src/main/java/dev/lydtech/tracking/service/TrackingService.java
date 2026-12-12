@@ -7,6 +7,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * Modified by Pierrot on 13-12-2026
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -17,7 +20,7 @@ public class TrackingService {
     private final KafkaTemplate<String, Object> kafkaProducer;
 
     public void process(DispatchPreparing dispatchPreparing) throws Exception {
-        log.info("Received dispatch preparing message : " + dispatchPreparing);
+        log.info("Received dispatch preparing message : {}", dispatchPreparing);
 
         TrackingStatusUpdated trackingStatusUpdated = TrackingStatusUpdated.builder()
                 .orderId(dispatchPreparing.getOrderId())
