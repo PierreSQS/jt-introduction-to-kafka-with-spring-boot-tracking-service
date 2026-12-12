@@ -1,0 +1,108 @@
+# Repository guide
+
+Guidance for Claude Code and Codex when working on this repository. Codex reads this file
+directly; Claude Code reads it through the `@AGENTS.md` import in `CLAUDE.md`.
+
+## Project at a glance
+
+Personal lab repository for John Thompson's Udemy course *Introduction to Kafka with Spring Boot*,
+**Section 6 onwards: the Tracking Service**. The course moved this service into its own repository to keep it
+decoupled from `dispatch`. The course code comes from Lydtech Consulting
+(original repository: `lydtechconsulting/introduction-to-kafka-with-spring-boot-tracking-service`).
+
+The companion repository is `../kafka-with-spring-boot` (`dispatch`, Sections 1-5 and the dispatch side of each
+assignment). Follow its `AGENTS.md` for anything this file does not cover.
+
+| Area | Reference |
+|---|---|
+| Message flow | consumes `DispatchPreparing` from `dispatch.tracking` (group `tracking.dispatch.tracking`) → produces `TrackingStatusUpdated` on `tracking.status` |
+| Root package | `dev.lydtech.tracking`, entry point `TrackingApplication` |
+| Event DTOs | `dev.lydtech.dispatch.message` |
+| Kafka | `localhost:9092` (`kafka.bootstrap-servers`), broker started from `../kafka-with-spring-boot/compose.yaml` |
+
+**Cross-repository contract:** the event DTOs must keep the same package, class names and fields as in `dispatch`,
+because JSON (de)serialization relies on them. A change to an event is made in both repositories.
+
+**Migration status:** the repository is an old clone (course branches up to Spring Boot 3.5) being moved to the same
+target as `dispatch`: Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`),
+Maven wrapper, Lombok declared as annotation processor. Branch `01-assignment-consume-and-produce-sb420` is the
+starting point and is still identical to `main` (Spring Boot 3.0.5, Java 17, no wrapper): always read `pom.xml`
+before stating a version.
+
+GitHub issues are disabled on `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service`.
+
+**Ignore `../pierrot-kafka-with-spring-boot-tracking-service`:** a separate repository with the same code, created from
+scratch rather than cloned (`PierreSQS/pierrot-kafka-with-spring-boot-tracking-service`, Spring Boot 3.5.4), probably
+to hold personal revision and optimization branches. It is not part of this work: do not read from or change it.
+
+## Build and test
+
+Use JDK 25 (`JAVA_HOME`). Commands below are for Git Bash; use `mvnw.cmd` in cmd/PowerShell.
+Until the wrapper is added, replace `./mvnw` with `mvn`.
+
+**Shell:** run commands through Git Bash as a login shell (`bash -lc "<command>"`): JDK 25 comes from `~/.bashrc`.
+Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_HOME` points to an older JDK.
+
+| Task | Command |
+|---|---|
+| Full build (compile, tests, jar) | `./mvnw clean verify` |
+| Unit tests only | `./mvnw test` |
+| One test class | `./mvnw test -Dtest=TrackingServiceTest` |
+| One test method | `./mvnw test -Dtest=TrackingServiceTest#process_Success` |
+| Run the application | `./mvnw spring-boot:run` |
+
+No linter, formatter or CI is configured.
+
+**IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
+IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
+
+## Build configuration to preserve
+
+- Once Lombok is declared in `maven-compiler-plugin` `annotationProcessorPaths`, keep `default-compile` and
+  `default-testCompile` identical: when they differ, IntelliJ splits main and test into two modules.
+
+## Testing
+
+- **Always use AssertJ `assertThat`**, never JUnit's `assertEquals` / `assertTrue` / `assertThrows` nor Hamcrest.
+  Existing course tests still use Hamcrest / `assertThrows`: convert them when a test is touched.
+- Assert exceptions with `assertThatThrownBy(...)` (or `assertThatExceptionOfType(...)`), **including the message**
+  when the exception carries one, not only the type.
+- Surefire runs `*Test` / `*Tests` during `test`. Failsafe (`*IT`, during `verify`) is **not configured yet**.
+- Boot 4 no longer initializes Mockito `@Captor` fields: a test class using captors also needs
+  `@ExtendWith(MockitoExtension.class)`.
+- Boot 4 splits its test support into modules, so test annotations live in new packages: let the IDE resolve
+  the imports rather than guessing them.
+- A test that needs Docker (e.g. Testcontainers) must **fail** when Docker is missing, never be skipped.
+
+## Branches
+
+- One branch per lecture, named after the course branch of **this** repository plus the Spring Boot version:
+  `<index>-<name>-sbNNN` (e.g. `01-assignment-consume-and-produce-sb420`). The leading number is this repository's
+  course branch index, **not** the Udemy section or chapter number.
+- Each lesson branch starts from the tip of the previous one. Branches are never merged into `main`; no pull requests.
+- `-jt-` in a name = restarted from the original course branch; `-bkup` = local safety copy, never pushed;
+  `-revisit` = copy to redo or experiment.
+- The original course branches are mirrored on `origin` without suffix (`origin/01-assignment-consume-and-produce`, ...).
+- Every worktree goes under `../_worktrees/`.
+
+## Commits
+
+Every commit starts with the Udemy lecture instead of `feat:`/`chore:`:
+
+| Prefix | When |
+|---|---|
+| `Sec06_Assn01:` | what the assignment itself asks for |
+| `Sec06_Assn01-X:` | our own additions: upgrades, cleanups, docs, tooling |
+| `SecNN_ChapNN:` | regular lectures |
+| `...-NOK:` | tests knowingly red, or a known bug with green tests |
+
+The section and chapter come from the Udemy course list, which may renumber lectures: confirm them with the
+user before committing.
+
+- **Subject**: why the commit exists, in a few plain words, not the list of changes.
+- **Body**: optional, 2-3 lines at most. Longer explanations go into a GitHub commit comment.
+- **Trailer**: when an assistant runs the commit, include a `Co-authored-by: <assistant>` trailer by default,
+  naming the assistant that committed. If the user asks to omit it, honor that request without asking for a reason.
+- **Java header**: every Java file created or changed has one ` * Modified by Pierrot on DD-MM-YYYY` line (today's date)
+  in its class Javadoc: update the date if the line exists, otherwise add it (create the Javadoc if needed).
+  A `Created by` line stays as it is: the `Modified by` line goes below it.
