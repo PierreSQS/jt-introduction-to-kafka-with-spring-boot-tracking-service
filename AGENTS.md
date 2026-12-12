@@ -26,10 +26,11 @@ because JSON (de)serialization relies on them. A change to an event is made in b
 **Migration status:** the repository is an old clone (course branches up to Spring Boot 3.5) being moved to the same
 target as `dispatch`: Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`),
 Maven wrapper, Lombok declared as annotation processor. Branch `01-assignment-consume-and-produce-sb420` is the
-starting point and is still identical to `main` (Spring Boot 3.0.5, Java 17, no wrapper): always read `pom.xml`
-before stating a version.
+first branch to modernize to Spring Boot 4.2.0; it still holds the course code (Spring Boot 3.0.5, Java 17,
+no wrapper) until that is done: always read `pom.xml` before stating a version.
 
-GitHub issues are disabled on `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service`.
+**Open work** is tracked in the GitHub issues of `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service`
+(`gh issue list`): include the open ones in any status report.
 
 **Ignore `../pierrot-kafka-with-spring-boot-tracking-service`:** a separate repository with the same code, created from
 scratch rather than cloned (`PierreSQS/pierrot-kafka-with-spring-boot-tracking-service`, Spring Boot 3.5.4), probably
@@ -58,8 +59,9 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
 
 ## Build configuration to preserve
 
-- Once Lombok is declared in `maven-compiler-plugin` `annotationProcessorPaths`, keep `default-compile` and
-  `default-testCompile` identical: when they differ, IntelliJ splits main and test into two modules.
+- Lombok is to be declared in `maven-compiler-plugin` `annotationProcessorPaths` in both `default-compile` and
+  `default-testCompile` (part of the Spring Boot 4.2.0 modernization). Keep the two executions identical: when they
+  differ, IntelliJ splits main and test into two modules.
 
 ## Testing
 
@@ -83,7 +85,8 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
 - `-jt-` in a name = restarted from the original course branch; `-bkup` = local safety copy, never pushed;
   `-revisit` = copy to redo or experiment.
 - The original course branches are mirrored on `origin` without suffix (`origin/01-assignment-consume-and-produce`, ...).
-- Every worktree goes under `../_worktrees/`.
+- Branch `notes` is an orphan branch holding notes only, never code. It is opened in the worktree
+  `../_worktrees/kafka-with-spring-boot-tracking-service-notes`; every worktree goes under `../_worktrees/`.
 
 ## Commits
 
