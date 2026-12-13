@@ -24,10 +24,10 @@ assignment). Follow its `AGENTS.md` for anything this file does not cover.
 because JSON (de)serialization relies on them. A change to an event is made in both repositories.
 
 **Migration status:** the repository is an old clone (course branches up to Spring Boot 3.5) being moved to the same
-target as `dispatch`: Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`),
-Maven wrapper, Lombok declared as annotation processor. Branch `01-assignment-consume-and-produce-sb420` is the
-first branch to modernize to Spring Boot 4.2.0; it still holds the course code (Spring Boot 3.0.5, Java 17,
-no wrapper) until that is done: always read `pom.xml` before stating a version.
+target as `dispatch`. Branch `01-assignment-consume-and-produce-sb420` is done: Java 25, Spring Boot 4.2.0
+(`spring-boot-starter-kafka`, `spring-boot-starter-jackson`, `spring-boot-starter-kafka-test`), Maven wrapper 3.3.4
+with Maven 3.10.2, Lombok declared as annotation processor, Mockito loaded as a Java agent in the tests.
+Older branches (`-sb314`, `-sb354`) still target Java 17/21: always read `pom.xml` before stating a version.
 
 **Open work** is tracked in the GitHub issues of `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service`
 (`gh issue list`): include the open ones in any status report.
@@ -39,7 +39,6 @@ to hold personal revision and optimization branches. It is not part of this work
 ## Build and test
 
 Use JDK 25 (`JAVA_HOME`). Commands below are for Git Bash; use `mvnw.cmd` in cmd/PowerShell.
-Until the wrapper is added, replace `./mvnw` with `mvn`.
 
 **Shell:** run commands through Git Bash as a login shell (`bash -lc "<command>"`): JDK 25 comes from `~/.bashrc`.
 Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_HOME` points to an older JDK.
@@ -59,9 +58,8 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
 
 ## Build configuration to preserve
 
-- Lombok is to be declared in `maven-compiler-plugin` `annotationProcessorPaths` in both `default-compile` and
-  `default-testCompile` (part of the Spring Boot 4.2.0 modernization). Keep the two executions identical: when they
-  differ, IntelliJ splits main and test into two modules.
+- `maven-compiler-plugin` declares Lombok in `annotationProcessorPaths` in both `default-compile` and
+  `default-testCompile`. Keep the two executions identical: when they differ, IntelliJ splits main and test into two modules.
 
 ## Testing
 
@@ -87,6 +85,22 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
 - The original course branches are mirrored on `origin` without suffix (`origin/01-assignment-consume-and-produce`, ...).
 - Branch `notes` is an orphan branch holding notes only, never code. It is opened in the worktree
   `../_worktrees/kafka-with-spring-boot-tracking-service-notes`; every worktree goes under `../_worktrees/`.
+
+## Issues
+
+Every issue starts with this header, so that the course can be replayed branch by branch:
+
+```
+**Branch:** `<branch where the work is done>`
+**Applies from:** SecNN_AssnNN or SecNN_ChapNN (<why: the first lecture where the concerned code exists>)
+
+**Why:** <one sentence, facts written out: versions, repositories, branches>
+```
+
+- Then the body as lists or tables (steps, expected results), and a **Done when** checklist.
+- Labels follow the dispatch service scheme: `prio: …`, `effort: …`, plus a type label.
+- Before creating an issue, search the open **and** closed ones: if one already covers the topic, say so and
+  propose to complete it.
 
 ## Commits
 
