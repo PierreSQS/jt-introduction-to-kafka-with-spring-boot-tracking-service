@@ -22,4 +22,4 @@ Notes about the Dispatch Service live on the `notes` branch of the `kafka-with-s
 
 | Topic | Note |
 |---|---|
-| *(none yet)* | |
+| Vocabulaire Kafka | [docs/vocabulaire-kafka.md](docs/vocabulaire-kafka.md) - aide-mémoire : topic, partition, événement, clé, groupe de consommateurs, et les topics du tandem Dispatch / Tracking |
