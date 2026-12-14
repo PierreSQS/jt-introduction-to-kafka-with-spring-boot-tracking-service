@@ -18,7 +18,7 @@ assignment). Follow its `AGENTS.md` for anything this file does not cover.
 | Message flow | consumes `DispatchPreparing` from `dispatch.tracking` (group `tracking.dispatch.tracking`) → produces `TrackingStatusUpdated` on `tracking.status` |
 | Root package | `dev.lydtech.tracking`, entry point `TrackingApplication` |
 | Event DTOs | `dev.lydtech.dispatch.message` |
-| Kafka | `localhost:9092` (`kafka.bootstrap-servers`), broker started from `../kafka-with-spring-boot/compose.yaml` |
+| Kafka | `localhost:9092` (`spring.kafka.bootstrap-servers`), broker started from `../kafka-with-spring-boot/compose.yaml` |
 
 **Cross-repository contract:** the event DTOs must keep the same package, class names and fields as in `dispatch`,
 because JSON (de)serialization relies on them. A change to an event is made in both repositories.
