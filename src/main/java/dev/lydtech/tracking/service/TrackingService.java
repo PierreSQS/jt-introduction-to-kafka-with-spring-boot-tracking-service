@@ -8,14 +8,14 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Modified by Pierrot on 13-12-2026
+ * Modified by Pierrot on 14-12-2026
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TrackingService {
 
-    private static final String TRACKING_STATUS_TOPIC = "tracking.status";
+    public static final String TRACKING_STATUS_TOPIC = "tracking.status";
 
     private final KafkaTemplate<String, Object> kafkaProducer;
 
@@ -23,7 +23,7 @@ public class TrackingService {
         log.info("Received dispatch preparing message : {}", dispatchPreparing);
 
         TrackingStatusUpdated trackingStatusUpdated = TrackingStatusUpdated.builder()
-                .orderId(dispatchPreparing.getOrderId())
+                .orderId(dispatchPreparing.orderId())
                 .status(TrackingStatus.PREPARING)
                 .build();
         kafkaProducer.send(TRACKING_STATUS_TOPIC, trackingStatusUpdated).get();
