@@ -14,46 +14,50 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 13-12-2026
+ * Modified by Pierrot on 14-12-2026
  */
-public class TrackingServiceTest {
+class TrackingServiceTest {
 
     private KafkaTemplate<String, Object> kafkaProducerMock;
     private TrackingService service;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
-    public void setup() {
+    void setup() {
         kafkaProducerMock = mock(KafkaTemplate.class);
         service = new TrackingService(kafkaProducerMock);
     }
 
     @Test
-    public void process_Success() throws Exception {
-        when(kafkaProducerMock.send(anyString(), any(TrackingStatusUpdated.class))).thenReturn(mock(CompletableFuture.class));
+    void process_Success() throws Exception {
+        given(kafkaProducerMock.send(anyString(), any(TrackingStatusUpdated.class)))
+                .willReturn(mock(CompletableFuture.class));
 
         DispatchPreparing testEvent = TestEventData.buildDispatchPreparingEvent(UUID.randomUUID());
         service.process(testEvent);
 
-        verify(kafkaProducerMock, times(1)).send(eq("tracking.status"), any(TrackingStatusUpdated.class));
+        verify(kafkaProducerMock, times(1))
+                .send(eq(TrackingService.TRACKING_STATUS_TOPIC), any(TrackingStatusUpdated.class));
     }
 
     @Test
-    public void process_DispatchPreparingProducerThrowsException() {
-        doThrow(new RuntimeException("dispatch preparing producer failure")).when(kafkaProducerMock).send(eq("tracking.status"), any(TrackingStatusUpdated.class));
+    void process_DispatchPreparingProducerThrowsException() {
+        given(kafkaProducerMock.send(eq(TrackingService.TRACKING_STATUS_TOPIC), any(TrackingStatusUpdated.class)))
+                .willThrow(new RuntimeException("dispatch preparing producer failure"));
 
         DispatchPreparing testEvent = TestEventData.buildDispatchPreparingEvent(UUID.randomUUID());
+
         assertThatThrownBy(() -> service.process(testEvent))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("dispatch preparing producer failure");
 
-        verify(kafkaProducerMock, times(1)).send(eq("tracking.status"), any(TrackingStatusUpdated.class));
+        verify(kafkaProducerMock, times(1))
+                .send(eq(TrackingService.TRACKING_STATUS_TOPIC), any(TrackingStatusUpdated.class));
     }
 }
