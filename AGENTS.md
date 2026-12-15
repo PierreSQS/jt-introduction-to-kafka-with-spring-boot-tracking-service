@@ -51,7 +51,11 @@ Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_
 | One test method | `./mvnw test -Dtest=TrackingServiceTest#process_Success` |
 | Run the application | `./mvnw spring-boot:run` |
 
-No linter, formatter or CI is configured.
+No linter or formatter is configured.
+
+**CI:** GitHub Actions runs `.github/workflows/build.yml` on pushes to `*-sb420` branches that contain the workflow,
+except pushes that only change Markdown files or `LICENSE`. It runs `./mvnw --batch-mode clean verify` with Java 25.
+On success, the tracking service JAR is available as the `tracking-jar` artifact on the workflow run page.
 
 **IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
 IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
