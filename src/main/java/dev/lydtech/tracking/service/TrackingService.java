@@ -8,7 +8,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Modified by Pierrot on 14-12-2026
+ * Modified by Pierrot on 16-12-2026
  */
 @Slf4j
 @Service
@@ -27,6 +27,7 @@ public class TrackingService {
                 .status(TrackingStatus.PREPARING)
                 .build();
         kafkaProducer.send(TRACKING_STATUS_TOPIC, trackingStatusUpdated).get();
+        log.info("Sent TrackingStatusUpdated: payload: {}", trackingStatusUpdated);
     }
 
 }
