@@ -81,6 +81,31 @@ Sinon, le Tracking service ne sait plus lire les messages du Dispatch service.
 
 ## 4. Voir le tandem fonctionner
 
+### Les commandes
+
+Kafka et Kafka UI tournent dans Docker. Ils sont décrits dans `compose.yaml`, dans le dossier `kafka-with-spring-boot`.
+
+| Action | Dossier | Commande |
+|---|---|---|
+| Démarrer Kafka et Kafka UI à la main | `kafka-with-spring-boot` | `docker compose up -d` |
+| Voir si Kafka et Kafka UI tournent | `kafka-with-spring-boot` | `docker compose ps` |
+| Démarrer le Dispatch service (démarre aussi Kafka et Kafka UI s'ils sont arrêtés) | `kafka-with-spring-boot` | `./mvnw spring-boot:run` |
+| Démarrer le Tracking service | `kafka-with-spring-boot-tracking-service` | `./mvnw spring-boot:run` |
+| Arrêter un service | son terminal | `Ctrl+C` |
+| Arrêter Kafka et Kafka UI | `kafka-with-spring-boot` | `docker compose stop` |
+
+Arrêter le Dispatch service ne stoppe **pas** Kafka et Kafka UI : il faut les arrêter avec `docker compose stop`.
+
+### Dans IntelliJ
+
+| Action | Projet ouvert | Dans IntelliJ |
+|---|---|---|
+| Démarrer le Dispatch service (démarre aussi Kafka et Kafka UI s'ils sont arrêtés) | `kafka-with-spring-boot` | ▶ Run sur **DispatchApplication** |
+| Démarrer le Tracking service | `kafka-with-spring-boot-tracking-service` | ▶ Run sur **TrackingApplication** |
+| Arrêter un service | le projet du service | ■ Stop |
+
+### Le test
+
 | Étape | Action | Ce qu'on voit |
 |---|---|---|
 | 1 | Démarrer le Dispatch service | il démarre aussi Kafka et Kafka UI ; log : `partitions assigned: [order.created-0]` |
@@ -99,11 +124,10 @@ Dispatch service   Sent OrderDispatched: payload: OrderDispatched[orderId=3f2b8c
 Tracking service   Sent TrackingStatusUpdated: payload: TrackingStatusUpdated[orderId=3f2b8c1e-…, status=PREPARING]
 ```
 
-Fait avec succès deux fois le 16-12-2026 :
-[Tracking #4](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/issues/4) et
-[Tracking #6](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/issues/6).
-
-À la fin, Kafka reste allumé. Pour l'arrêter : `docker compose stop`, dans le dossier `kafka-with-spring-boot`.
+> [!TIP]
+> **✅ Test réussi deux fois, le 16-12-2026.** Les preuves (messages, offsets, logs) sont dans les tickets :
+> - [Tracking #4](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/issues/4) : le premier test de bout en bout
+> - [Tracking #6](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/issues/6) : le second, avec le log du `TrackingStatusUpdated` envoyé
 
 ## 5. Retrouver les dépôts
 
