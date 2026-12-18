@@ -13,6 +13,10 @@ decoupled from `dispatch`. The course code comes from Lydtech Consulting
 The companion repository is `../kafka-with-spring-boot` (`dispatch`, Sections 1-5 and the dispatch side of each
 assignment). Follow its `AGENTS.md` for anything this file does not cover.
 
+**Tandem note:** which dispatch and tracking branches work together, how the messages flow, and how to run the
+end-to-end test: [`docs/tandem-dispatch-tracking.md`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/blob/notes/docs/tandem-dispatch-tracking.md)
+on branch `notes`.
+
 | Area | Reference |
 |---|---|
 | Message flow | consumes `DispatchPreparing` from `dispatch.tracking` (group `tracking.dispatch.tracking`) → produces `TrackingStatusUpdated` on `tracking.status` |
