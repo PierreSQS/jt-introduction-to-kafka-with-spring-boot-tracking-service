@@ -20,17 +20,14 @@ on branch `notes`.
 | Area | Reference |
 |---|---|
 | Message flow | consumes `DispatchPreparing` from `dispatch.tracking` (group `tracking.dispatch.tracking`) → produces `TrackingStatusUpdated` on `tracking.status` |
-| Root package | `dev.lydtech.tracking`, entry point `TrackingApplication` |
 | Event DTOs | `dev.lydtech.dispatch.message` |
-| Kafka | `localhost:9092` (`spring.kafka.bootstrap-servers`), broker started from `../kafka-with-spring-boot/compose.yaml` |
+| Kafka | no `compose.yaml` here: the broker and Kafka UI are started by the dispatch service (`../kafka-with-spring-boot/compose.yaml`), start it first |
 
 **Cross-repository contract:** the event DTOs must keep the same package, class names and fields as in `dispatch`,
 because JSON (de)serialization relies on them. A change to an event is made in both repositories.
 
 **Migration status:** the repository is an old clone (course branches up to Spring Boot 3.5) being moved to the same
-target as `dispatch`. Branch `01-assignment-consume-and-produce-sb420` is done: Java 25, Spring Boot 4.2.0
-(`spring-boot-starter-kafka`, `spring-boot-starter-jackson`, `spring-boot-starter-kafka-test`), Maven wrapper 3.3.4
-with Maven 3.10.2, Lombok declared as annotation processor, Mockito loaded as a Java agent in the tests.
+target as `dispatch`, starting with branch `01-assignment-consume-and-produce-sb420`.
 Older branches (`-sb314`, `-sb354`) still target Java 17/21: always read `pom.xml` before stating a version.
 
 **Open work** is tracked in the GitHub issues of `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service`
@@ -59,7 +56,6 @@ No linter or formatter is configured.
 
 **CI:** GitHub Actions runs `.github/workflows/build.yml` on pushes to `*-sb420` branches that contain the workflow,
 except pushes that only change Markdown files or `LICENSE`. It runs `./mvnw --batch-mode clean verify` with Java 25.
-On success, the tracking service JAR is available as the `tracking-jar` artifact on the workflow run page.
 
 **IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
 IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
