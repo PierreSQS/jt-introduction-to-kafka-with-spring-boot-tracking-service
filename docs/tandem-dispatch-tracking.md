@@ -5,6 +5,12 @@
 | Leçon | Dispatch service | Tracking service | Versions |
 |---|---|---|---|
 | Sec06_Assn01 | `07-assignment-consume-and-produce-sb420` | `01-assignment-consume-and-produce-sb420` | Spring Boot 4.2.0, Java 25 |
+| Sec07_Chap36 / Sec07_Assn02 | `08-integration-test-sb420` | `02-assignment-integration-test-sb420` | Spring Boot 4.2.0, Java 25 |
+
+**Préalable minimum pour le tandem** (jusqu'à preuve du contraire) : `07-…-sb420` + `01-…-sb420`.
+Les branches `08` et `02` n'ajoutent que des tests d'intégration : le code de l'application (`src/main`)
+ne change pas (vérifié le 22-12-2026). Elles marchent donc aussi en tandem, et chacune peut tourner seule,
+puisque ses tests démarrent leur propre broker embarqué. À revérifier à chaque nouvelle branche.
 
 La section 6, assignment 1 du cours (`Sec06_Assn01`) fait communiquer deux services.
 Chacun vit dans son propre dépôt git, et une branche de chaque dépôt forme le tandem :
