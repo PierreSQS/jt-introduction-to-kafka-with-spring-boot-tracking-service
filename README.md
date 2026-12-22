@@ -24,3 +24,4 @@ Notes about the Dispatch Service live on the `notes` branch of the `kafka-with-s
 |---|---|
 | Vocabulaire Kafka | [docs/vocabulaire-kafka.md](docs/vocabulaire-kafka.md) - aide-mémoire : topic, partition, événement, clé, groupe de consommateurs, et les topics du tandem Dispatch / Tracking |
 | Le tandem Dispatch / Tracking | [docs/tandem-dispatch-tracking.md](docs/tandem-dispatch-tracking.md) - Sec06_Assn01 : quelle branche avec laquelle, le flux des messages, comment lancer le test |
+| Le test d'intégration | [docs/comprendre-le-test-d-integration.md](docs/comprendre-le-test-d-integration.md) - Sec07_Assn02 : les deux listeners, les annotations, préparer chaque test, l'enveloppe et `kafka_topic` |
