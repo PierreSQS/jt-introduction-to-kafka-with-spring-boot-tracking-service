@@ -10,9 +10,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -81,6 +83,14 @@ class DispatchTrackingIntegrationTest {
             log.info("Received TrackingStatusUpdated event: {}", trackingStatusUpdated);
             trackingStatusCounter.incrementAndGet();
         }
+    }
+
+    // send synchronously: .get() waits until the broker has the message
+    private void send(String topic, Object message) throws Exception {
+        kafkaTemplate.send(MessageBuilder
+                .withPayload(message)
+                .setHeader(KafkaHeaders.TOPIC, topic)
+                .build()).get();
     }
 
 }
