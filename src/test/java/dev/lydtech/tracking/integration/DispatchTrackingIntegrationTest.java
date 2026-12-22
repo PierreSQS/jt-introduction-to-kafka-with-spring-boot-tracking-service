@@ -1,8 +1,11 @@
 package dev.lydtech.tracking.integration;
 
+import dev.lydtech.dispatch.message.DispatchPreparing;
 import dev.lydtech.dispatch.message.TrackingStatusUpdated;
+import dev.lydtech.tracking.util.TestEventData;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -18,7 +21,12 @@ import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Modified by Pierrot on 22-12-2026
@@ -58,6 +66,17 @@ class DispatchTrackingIntegrationTest {
         // wait until every listener has its partitions, otherwise the first messages can be missed
         kafkaListenerEndpointRegistry.getListenerContainers().forEach(container ->
                 ContainerTestUtils.waitForAssignment(container, embeddedKafkaBroker.getPartitionsPerTopic()));
+    }
+
+    @Test
+    void testDispatchTrackingFlow() throws Exception {
+        DispatchPreparing dispatchPreparing = TestEventData.buildDispatchPreparingEvent(UUID.randomUUID());
+
+        send(DISPATCH_TRACKING_TOPIC, dispatchPreparing);
+
+        // Wait for the TrackingStatusUpdated event to be received by the KafkaTestListener
+        await().atMost(3, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
+                .untilAsserted(() -> assertThat(testListener.trackingStatusCounter.get()).isEqualTo(1));
     }
 
     // creates a bean for the KafkaTestListener to be used in the test context.
