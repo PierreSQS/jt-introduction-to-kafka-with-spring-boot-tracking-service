@@ -2,6 +2,7 @@ package dev.lydtech.tracking.integration;
 
 import dev.lydtech.dispatch.message.TrackingStatusUpdated;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -11,6 +12,7 @@ import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -46,6 +48,15 @@ class DispatchTrackingIntegrationTest {
     // Autowires the KafkaTemplate to send messages to Kafka dispatch topic during the test.
     @Autowired
     KafkaTemplate<String, Object> kafkaTemplate;
+
+    @BeforeEach
+    void setUp() {
+        testListener.trackingStatusCounter.set(0);
+
+        // wait until every listener has its partitions, otherwise the first messages can be missed
+        kafkaListenerEndpointRegistry.getListenerContainers().forEach(container ->
+                ContainerTestUtils.waitForAssignment(container, embeddedKafkaBroker.getPartitionsPerTopic()));
+    }
 
     // creates a bean for the KafkaTestListener to be used in the test context.
     // This listener will listen for TrackingStatusUpdated events on the tracking.status topic
