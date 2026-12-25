@@ -63,31 +63,69 @@ Le même `orderId` voyage dans les quatre messages : c'est lui qui permet de sui
 
 ## 3. Attention : `DispatchPreparing` existe dans les deux dépôts
 
-**Pourquoi deux copies ?** Les deux services sont deux applications séparées, sans code partagé. Chacune a besoin
-de la classe : le Dispatch service pour **créer** le message, le Tracking service pour le **relire**
-(transformer le JSON reçu en objet Java).
+**En bref :** les deux copies de `DispatchPreparing` doivent rester identiques, package compris.
+Sinon, le Tracking service ne sait plus lire les messages du Dispatch service.
 
-Les deux copies sont identiques, jusqu'au package :
+### Le chemin d'un message
+
+```mermaid
+flowchart LR
+    A["Dispatch service<br/>JacksonJsonSerializer"] -->|"JSON + header __TypeId__ =<br/>dev.lydtech.dispatch.message.DispatchPreparing"| B[("topic<br/>dispatch.tracking")]
+    B --> C{"Tracking service<br/>1. package de confiance ?"}
+    C -->|non| E["message refusé"]
+    C -->|oui| D{"2. classe avec<br/>ce nom exact ?"}
+    D -->|non| E
+    D -->|oui| F["objet DispatchPreparing"]
+```
+
+### Deux copies, un même nom
+
+Les deux services sont deux applications séparées, dans deux dépôts distants, sans code partagé.
+Chacune a donc sa propre copie de la classe :
+
+| Service | Dépôt distant | Fichier | Rôle de la classe |
+|---|---|---|---|
+| Dispatch | `PierreSQS/jt-introduction-to-kafka-with-spring-boot` | `src/main/java/dev/lydtech/dispatch/message/DispatchPreparing.java` | **créer** le message |
+| Tracking | `PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service` | `src/main/java/dev/lydtech/dispatch/message/DispatchPreparing.java` | **relire** le message (JSON → objet Java) |
 
 ```java
-// Dans les deux dépôts : src/main/java/dev/lydtech/dispatch/message/DispatchPreparing.java
+// Dans les deux dépôts
 package dev.lydtech.dispatch.message;
 
 public record DispatchPreparing(UUID orderId) {
 }
 ```
 
-**Ce qui surprend** : dans le Tracking service, la classe est dans le package `dev.lydtech.dispatch.message`,
-et non dans `dev.lydtech.tracking`. C'est voulu. Le Dispatch service écrit dans chaque message le nom complet
-de la classe (`dev.lydtech.dispatch.message.DispatchPreparing`), et le Tracking service cherche une classe
-avec exactement ce nom. Le Tracking service la déclare ici :
+### Pourquoi le même package ?
+
+- Le JSON seul (`{"orderId":"…"}`) ne dit pas de quelle classe il vient.
+- `JacksonJsonSerializer`, côté Dispatch service, ajoute donc à chaque message un header `__TypeId__`
+  avec le nom complet de la classe : `dev.lydtech.dispatch.message.DispatchPreparing`. Notre code ne l'écrit pas.
+- Le Tracking service cherche une classe avec **exactement** ce nom. D'où le package
+  `dev.lydtech.dispatch.message` dans le Tracking service, et non `dev.lydtech.tracking`.
+
+### La ligne qui rend le package de confiance
+
+Le Tracking service n'accepte le nom du header que si son package est **de confiance**. C'est le rôle caché
+de cette ligne :
 
 ```java
 // Tracking service : src/main/java/dev/lydtech/tracking/config/TrackingConfiguration.java
 config.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, DispatchPreparing.class.getCanonicalName());
 ```
 
-**La règle** : si tu modifies `DispatchPreparing` (package, nom ou champs), modifie-le dans les deux dépôts.
+| Effet | Quand il compte |
+|---|---|
+| 1. Classe de secours (*fallback class*) : créer un `DispatchPreparing` | un message arrive **sans** header `__TypeId__` |
+| 2. Package `dev.lydtech.dispatch.message` de confiance (effet caché) | un message arrive **avec** un header `__TypeId__` : tous ceux du Dispatch service |
+
+Sans cette ligne, les messages du Dispatch service sont refusés
+([essai dans Tracking #7](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/issues/7#issuecomment-8066317744)).
+La leçon `04-trusted-packages` du cours la remplacera par un réglage explicite, `TRUSTED_PACKAGES`.
+
+### La règle
+
+Si tu modifies `DispatchPreparing` (package, nom ou champs), modifie-le dans les deux dépôts.
 Sinon, le Tracking service ne sait plus lire les messages du Dispatch service.
 
 ## 4. Voir le tandem fonctionner
