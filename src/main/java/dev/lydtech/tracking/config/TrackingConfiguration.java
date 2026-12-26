@@ -23,7 +23,7 @@ import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 
 /**
- * Modified by Pierrot on 14-12-2026
+ * Modified by Pierrot on 26-12-2026
  */
 @Configuration
 public class TrackingConfiguration {
@@ -50,6 +50,7 @@ public class TrackingConfiguration {
         // Jackson reads the JSON value. The outer deserializer catches failures.
         config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         config.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
+        // The package of DispatchPreparing becomes trusted, so __TypeId__ headers naming it are accepted.
         config.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, DispatchPreparing.class.getCanonicalName());
         return new DefaultKafkaConsumerFactory<>(config);
     }
